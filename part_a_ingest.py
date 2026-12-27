@@ -28,7 +28,6 @@ def fetch_all(api, per_page=50, sleep=time.sleep):
     # 1. Fetch page by page until an empty list comes back
     while True:
         data = fetch_page(api, page, per_page, headers, sleep, stats)
-        stats["api_calls"] += 1
 
         if len(data) == 0:
             break  # No more tickets left!
@@ -57,6 +56,7 @@ def fetch_all(api, per_page=50, sleep=time.sleep):
 def fetch_page(api, page, per_page, headers, sleep, stats):
     """Fetch a single page, retrying up to 5 times on timeouts or 429 rate limits."""
     for attempt in range(5):
+        stats["api_calls"] += 1
         try:
             response = api.get(page=page, per_page=per_page, headers=headers)
         except requests.exceptions.Timeout:

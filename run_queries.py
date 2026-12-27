@@ -34,10 +34,9 @@ def run_queries():
     # Execute queries and save each result
     for q_name, sql_query in sorted(queries.items()):
         df = pd.read_sql_query(sql_query, conn)
-        query_number = q_name.split("_", 1)[0]
-        output_path = os.path.join("outputs", f"sql_{query_number}.csv")
+        output_path = os.path.join("outputs", f"sql_{q_name}.csv")
         df.to_csv(output_path, index=False)
-        print(f"Saved {len(df)} rows to {output_path}")
+        print(q_name, df.shape)
 
         if q_name == "q09_features":
             df.to_csv("outputs/subscriber_features.csv", index=False)

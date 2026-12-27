@@ -1,29 +1,31 @@
 # app.py
-import os
 import json
 import numpy as np
-import pandas as pd
 import streamlit as st
 from mock_llm import hash_embed, mock_answer, FALLBACK, REFUSAL
-from evaluate_guards_limits import guard
-from rag import SYSTEM_PROMPT, get_article_chunks
+from guards import guard
+from rag import SYSTEM_PROMPT, get_article_chunks, get_window_chunks
 
 st.set_page_config(page_title="Airtel Care Desk", layout="centered")
 
 # --- Cached KB Store Initialization ---
 @st.cache_resource
 def load_chunk_store():
-    chunks = get_article_chunks()
+    with open("outputs/rag_choice.json", "r", encoding="utf-8") as f:
+        rag_choice = json.load(f)
+
+    if rag_choice["strategy"] == "article":
+        chunks = get_article_chunks()
+    elif rag_choice["strategy"] == "window":
+        chunks = get_window_chunks()
+    else:
+        raise ValueError(f"Unknown RAG strategy: {rag_choice['strategy']}")
+
     texts = [c["text"] for c in chunks]
     embeddings = np.array([hash_embed(t) for t in texts])
+    return chunks, embeddings, rag_choice
 
-    # Map gold article ID to text for exact match validation if needed
-    df_kb = pd.read_csv("data/kb_articles.csv")
-    kb_dict = df_kb.set_index("article_id")["text"].to_dict()
-
-    return chunks, embeddings, kb_dict
-
-chunks, embeddings, kb_dict = load_chunk_store()
+chunks, embeddings, rag_choice = load_chunk_store()
 
 # --- Session State for History Tracking ---
 if "history" not in st.session_state:
@@ -50,7 +52,7 @@ if submit_button and question_input:
             "status": "blocked"
         })
     else:
-        # 2. Retrieve & Embed (Optimal Strategy: Article-based, k=3, threshold=0.30)
+        # 2. Retrieve using the configuration selected by rag.py.
         q_emb = hash_embed(question_input)
         sims = np.dot(embeddings, q_emb)
 
@@ -59,8 +61,8 @@ if submit_button and question_input:
         top_idx = ranked_indices[0]
         top_sim = sims[top_idx]
 
-        threshold = 0.30
-        k = 3
+        threshold = float(rag_choice["threshold"])
+        k = int(rag_choice["k"])
 
         if top_sim < threshold:
             answer = FALLBACK
