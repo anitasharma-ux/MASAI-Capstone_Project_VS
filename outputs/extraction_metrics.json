@@ -1,0 +1,14 @@
+{
+    "total_tickets": 3568,
+    "successful_extractions": 3482,
+    "rejected_tickets": 86,
+    "total_attempts_made": 4497,
+    "overall_average_attempts": 1.26,
+    "fault_counts": {
+        "prose": 86,
+        "fence": 349,
+        "bad_urgency": 184,
+        "missing_key": 127,
+        "amount_text": 97
+    }
+}

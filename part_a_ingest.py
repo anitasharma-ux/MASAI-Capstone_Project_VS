@@ -10,8 +10,11 @@ def fetch_all(api, per_page=50, sleep=time.sleep):
     token = os.environ.get("CARE_API_TOKEN", "demo-key")
     headers = {"Authorization": f"Bearer {token}"}
     stats = {
-        "pages": 0,
-        "with_data": 0,
+        "raw_rows_fetched": 0,
+        "unique_tickets": 0,
+        "duplicates_removed": 0,
+        "api_calls": 0,
+        "pages_with_data": 0,
         "rate_limited_429": 0,
         "timeouts": 0,
         "simulated_wait_seconds": 0,
@@ -25,12 +28,12 @@ def fetch_all(api, per_page=50, sleep=time.sleep):
     # 1. Fetch page by page until an empty list comes back
     while True:
         data = fetch_page(api, page, per_page, headers, sleep, stats)
-        stats["pages"] += 1
+        stats["api_calls"] += 1
 
         if len(data) == 0:
             break  # No more tickets left!
 
-        stats["with_data"] += 1
+        stats["pages_with_data"] += 1
         all_rows.extend(data)
         page += 1
 

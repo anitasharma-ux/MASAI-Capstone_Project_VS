@@ -1,5 +1,8 @@
 stage,field,rule,violations
+raw,ALL,rows_with_any_violation,2450
+clean,ALL,rows_with_any_violation,2388
 raw,contract,allowed,2450
+clean,contract,allowed,2388
 raw,monthly_charges_inr,min,8
 raw,monthly_charges_inr,required,60
 raw,plan_id,allowed,7
@@ -8,4 +11,3 @@ raw,support_calls_30d,required,25
 raw,tenure_months,max,3
 raw,tenure_months,min,3
 raw,tenure_months,required,90
-raw,ALL,rows_with_any_violation,2450
