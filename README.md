@@ -149,6 +149,7 @@ python part_d_model.py
 
 ```bash
 python part_e_extract.py
+python part_e_tradeoff.py
 python part_e_queue.py
 streamlit run app.py
 ```
@@ -189,6 +190,7 @@ repo/
 ├── rag.py
 ├── guards.py
 ├── part_e_extract.py
+├── part_e_tradeoff.py
 ├── part_e_queue.py
 └── app.py
 ```
@@ -241,10 +243,19 @@ feature_importance.png
 ## Part E
 
 ```text
+extracted_tickets.json
+extraction_metrics.json
+extraction_rejections.csv
+extraction_tradeoff.csv
+extraction_results.csv
+extraction_quality.json
+prompt_cleaning.json
+prompt_ablation.csv
 retrieval_eval.csv
-queue_retry_experiment.csv
+rag_choice.json
 priority_queue_results.csv
-guardrail_results.csv
+guard_results.csv
+rate_limit_results.csv
 ```
 
 ---
@@ -528,17 +539,15 @@ However, it is important to recognise that model coefficients demonstrate statis
 
 ## Question
 
-**Using queue_retry_experiment.csv, choose the maximum number of repair attempts you would allow in production. Justify the choice using the measured results and explain the effect of prompt cleaning.**
+**Using extraction_tradeoff.csv, choose the maximum number of repair attempts you would allow in production. Justify the choice using the measured results and explain the effect of prompt cleaning.**
 
 ## Answer
 
-A maximum of two repair attempts would be implemented in production.
+Two repair attempts are the best choice for this run. One attempt accepted 230 tickets and rejected 70; two attempts accepted 293 and rejected 7. Three attempts produced no additional accepted tickets.
 
-The experimental results indicate that a second retry substantially improves validation success rates while significantly reducing the number of rejected cases. However, additional repair attempts provide minimal incremental benefit while increasing processing time and computational overhead.
+The average number of attempts increased from 1.2333 at a two-attempt limit to 1.2567 at a three-attempt limit, without improving acceptance.
 
-Prompt cleaning also contributed positively to system performance by reducing prompt complexity and removing unnecessary content. This resulted in shorter inputs, improved validation outcomes, and more efficient processing.
-
-Consequently, two repair attempts represent the most effective balance between reliability and operational efficiency.
+Prompt cleaning reduced the measured input from 30,747 to 28,469 characters (7.41%). These measurements support the two-attempt limit as a balance between acceptance and extra processing.
 
 ---
 
@@ -582,20 +591,16 @@ Evaluation results demonstrated that these controls substantially improved relia
 
 ## Question
 
-**Compare the urgency-only queue with the churn-risk queue. Which would you recommend and under what circumstances would the alternative be preferable?**
+**Compare the urgency-only queue with the churn-risk queue using priority_queue_results.csv. Which would you recommend and when would the alternative be preferable?**
 
 ## Answer
 
-The churn-risk prioritisation strategy is the recommended approach because it focuses organisational resources on customers who are both likely to churn and capable of generating significant future value.
+`part_e_queue.py` produces both ranks for each successfully extracted ticket. The urgency-only queue orders tickets by urgency (urgent, normal, low), then by creation time. The churn-risk queue orders by predicted churn probability, using urgency and creation time to break ties.
 
-By incorporating churn probability into the prioritisation process, retention teams can engage high-risk customers earlier and improve the expected return on retention activities. This results in more efficient allocation of business resources and stronger customer-retention outcomes.
-
-However, the urgency-only queue may be preferable in situations where service-level agreements, regulatory requirements, or customer-support policies require all urgent cases to be handled strictly according to urgency regardless of churn risk.
-
-Therefore, the churn-risk queue is preferable when maximising retention value is the primary objective, while the urgency-only approach is more appropriate when operational fairness or service compliance is the dominant concern.
+The churn-risk queue is useful for retention work, where contacting customers with the highest predicted churn risk is the priority. The urgency-only queue is preferable when service-level commitments require the most urgent ticket to be handled first. The output compares rankings; it does not claim either policy improves retention or response times without an operational evaluation.
 
 # le refusals |
-| E-4 | Risk-aware queue | Better retention focus | Potential queue delays |
+| E-4 | Churn-risk queue | Retention-oriented ordering | May defer urgent low-risk tickets |
 
 ---
 

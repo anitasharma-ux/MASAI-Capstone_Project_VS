@@ -29,26 +29,18 @@ def run_queries():
     if current_name:
         queries[current_name] = "\n".join(current_sql).strip()
 
-    # Try to find interactive display or use print
-    try:
-        from IPython.display import display as ipy_display
-        has_display = True
-    except ImportError:
-        has_display = False
+    os.makedirs("outputs", exist_ok=True)
 
-    # Execute queries
+    # Execute queries and save each result
     for q_name, sql_query in sorted(queries.items()):
-        print(f"\n=== Executing query: {q_name} ===")
         df = pd.read_sql_query(sql_query, conn)
-        if has_display:
-            ipy_display(df.head(5))
-        else:
-            print(df.head(5).to_string())
+        query_number = q_name.split("_", 1)[0]
+        output_path = os.path.join("outputs", f"sql_{query_number}.csv")
+        df.to_csv(output_path, index=False)
+        print(f"Saved {len(df)} rows to {output_path}")
 
         if q_name == "q09_features":
-            os.makedirs("outputs", exist_ok=True)
             df.to_csv("outputs/subscriber_features.csv", index=False)
-            print(f"Saved {len(df)} rows to outputs/subscriber_features.csv")
 
     conn.close()
 
