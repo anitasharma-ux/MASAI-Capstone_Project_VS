@@ -1,0 +1,6 @@
+test_id,description,statistic,df,p_value,decision
+T1,H0 mean resolution time is 24 hours,7.30,3491,3.44e-13,reject_H0
+T2,H0 equal mean resolution time weekdays vs weekends,-1.34,3490,1.80e-01,fail_to_reject_H0
+T3,H0 mean difference hours_before - hours_after is 0,4.82,29,4.19e-05,reject_H0
+T4,H0 equal mean resolution time in four metros,12.38,3,4.96e-08,reject_H0
+T5,H0 channel mix independent of metro city,42.39,6,1.54e-07,reject_H0

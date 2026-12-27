@@ -208,7 +208,7 @@ def run_reconciliation():
         for col in df_sql.columns:
             s_col = df_sql[col]
             o_col = df_other[col]
-            if np.issubdtype(s_col.dtype, np.number) and np.issubdtype(o_col.dtype, np.number):
+            if pd.api.types.is_numeric_dtype(s_col.dtype) and pd.api.types.is_numeric_dtype(o_col.dtype):
                 # Apply the specific numeric tolerance check: abs(a - b) <= 0.01 + 1e-9
                 diff = (s_col - o_col).abs()
                 if not (diff <= 0.01 + 1e-9).all():
